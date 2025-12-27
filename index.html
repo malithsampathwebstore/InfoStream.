@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoStream | Modern Perspectives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Lora"', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        dark: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            border: '#27272a'
+                        }
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hide scrollbar for category list */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Line clamp utilities */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Reading Progress Bar */
+        #reading-progress {
+            width: 0%;
+            height: 4px;
+            background: #2563eb;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            transition: width 0.1s;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark-bg text-zinc-800 dark:text-zinc-200 font-sans antialiased transition-colors duration-300">
+
+    <div id="reading-progress"></div>
+
+    <nav class="fixed w-full top-0 z-40 bg-white/80 dark:bg-dark-card/80 backdrop-blur-md border-b border-zinc-200 dark:border-dark-border transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+                <div class="flex-shrink-0 flex items-center cursor-pointer group" onclick="renderHome()">
+                    <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center text-white mr-3 shadow-lg shadow-brand-500/30 group-hover:scale-105 transition">
+                        <i class="ph-bold ph-newspaper"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-zinc-900 dark:text-white">Info<span class="text-brand-600">Stream</span>.</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="#" onclick="filterCategory('All')" class="nav-link px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-brand-600 dark:hover:text-brand-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Home</a>
+                    <a href="#" onclick="filterCategory('Tech')" class="nav-link px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-brand-600 dark:hover:text-brand-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Tech</a>
+                    <a href="#" onclick="filterCategory('Lifestyle')" class="nav-link px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-brand-600 dark:hover:text-brand-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Lifestyle</a>
+                    
+                    <div class="h-6 w-px bg-zinc-200 dark:bg-zinc-700 mx-4"></div>
+
+                    <button onclick="toggleTheme()" class="p-2 rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                        <i id="theme-icon" class="ph-fill ph-moon text-xl"></i>
+                    </button>
+                    
+                    <button class="ml-4 bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-brand-600 dark:hover:bg-brand-500 dark:hover:text-white transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                        Subscribe
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4 md:hidden">
+                    <button onclick="toggleTheme()" class="p-2 text-zinc-500 dark:text-zinc-400">
+                        <i id="mobile-theme-icon" class="ph-fill ph-moon text-xl"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="text-zinc-800 dark:text-white p-2">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-dark-card border-t border-zinc-100 dark:border-dark-border absolute w-full left-0">
+            <div class="px-4 pt-4 pb-6 space-y-2">
+                <a href="#" onclick="filterCategory('All'); toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800">Home</a>
+                <a href="#" onclick="filterCategory('Tech'); toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800">Technology</a>
+                <a href="#" onclick="filterCategory('Lifestyle'); toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800">Lifestyle</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+        
+        <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
+            <div>
+                <span class="text-brand-600 dark:text-brand-400 font-bold tracking-wider uppercase text-xs mb-1 block">Discover</span>
+                <h2 id="section-title" class="text-3xl md:text-4xl font-serif font-bold text-zinc-900 dark:text-white">
+                    Latest Stories
+                </h2>
+            </div>
+            
+            <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar">
+                <button onclick="filterCategory('All')" class="cat-btn active-cat transition-all duration-300 whitespace-nowrap px-5 py-2 rounded-full text-sm font-semibold border">All</button>
+                <button onclick="filterCategory('Tech')" class="cat-btn transition-all duration-300 whitespace-nowrap px-5 py-2 rounded-full text-sm font-semibold border">Tech</button>
+                <button onclick="filterCategory('Science')" class="cat-btn transition-all duration-300 whitespace-nowrap px-5 py-2 rounded-full text-sm font-semibold border">Science</button>
+                <button onclick="filterCategory('Design')" class="cat-btn transition-all duration-300 whitespace-nowrap px-5 py-2 rounded-full text-sm font-semibold border">Design</button>
+                <button onclick="filterCategory('Business')" class="cat-btn transition-all duration-300 whitespace-nowrap px-5 py-2 rounded-full text-sm font-semibold border">Business</button>
+            </div>
+        </div>
+
+        <section id="hero-section" class="mb-16 animate-fade-up">
+            </section>
+
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+
+        <div class="mt-16 flex justify-center">
+            <button class="group relative px-8 py-3 bg-white dark:bg-dark-card border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium rounded-full hover:border-brand-500 hover:text-brand-600 transition-all shadow-sm hover:shadow-md">
+                <span class="flex items-center gap-2">
+                    Load More Articles
+                    <i class="ph-bold ph-arrow-down group-hover:translate-y-1 transition-transform"></i>
+                </span>
+            </button>
+        </div>
+    </main>
+
+    <section class="relative overflow-hidden py-20 bg-zinc-900 dark:bg-black mt-12 border-t border-zinc-800">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-purple-600/20 rounded-full blur-3xl"></div>
+        
+        <div class="relative max-w-4xl mx-auto px-4 text-center">
+            <i class="ph-duotone ph-envelope-open text-5xl text-brand-500 mb-6 inline-block"></i>
+            <h2 class="text-3xl md:text-5xl font-serif font-bold text-white mb-6">Curated wisdom in your inbox.</h2>
+            <p class="text-zinc-400 mb-10 text-lg">Join 25,000+ readers receiving our weekly digest on technology, design, and culture.</p>
+            
+            <form onsubmit="handleSubscribe(event)" class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+                <input type="email" placeholder="email@example.com" required 
+                    class="flex-1 px-6 py-4 rounded-xl bg-zinc-800/50 border border-zinc-700 text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                <button type="submit" 
+                    class="px-8 py-4 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
+                    Subscribe <i class="ph-bold ph-paper-plane-right"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="bg-white dark:bg-dark-card border-t border-zinc-200 dark:border-dark-border py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center">
+                <div class="w-8 h-8 bg-zinc-900 dark:bg-white rounded-lg flex items-center justify-center text-white dark:text-zinc-900 mr-3">
+                    <i class="ph-bold ph-newspaper"></i>
+                </div>
+                <span class="font-bold text-lg text-zinc-900 dark:text-white">InfoStream</span>
+            </div>
+            
+            <div class="text-sm text-zinc-500 dark:text-zinc-400">
+                &copy; 2024 InfoStream Media. All rights reserved.
+            </div>
+
+            <div class="flex space-x-6">
+                <a href="#" class="text-zinc-400 hover:text-brand-600 transition"><i class="ph-fill ph-twitter-logo text-xl"></i></a>
+                <a href="#" class="text-zinc-400 hover:text-brand-600 transition"><i class="ph-fill ph-instagram-logo text-xl"></i></a>
+                <a href="#" class="text-zinc-400 hover:text-brand-600 transition"><i class="ph-fill ph-linkedin-logo text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="article-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-zinc-900/60 dark:bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+
+        <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-0 md:p-4 text-center">
+                <div class="w-full max-w-4xl transform overflow-hidden rounded-none md:rounded-2xl bg-white dark:bg-dark-card text-left align-middle shadow-2xl transition-all relative">
+                    
+                    <button type="button" onclick="closeModal()" class="absolute right-4 top-4 z-10 p-2 bg-white/50 dark:bg-black/50 backdrop-blur rounded-full text-zinc-600 dark:text-zinc-300 hover:bg-brand-500 hover:text-white transition">
+                        <i class="ph-bold ph-x text-xl"></i>
+                    </button>
+
+                    <div id="modal-content" class="bg-white dark:bg-dark-card min-h-screen md:min-h-0">
+                        </div>
+
+                    <div class="bg-zinc-50 dark:bg-zinc-900/50 px-6 py-4 flex justify-between items-center border-t border-zinc-100 dark:border-zinc-800">
+                        <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest">Share this story</span>
+                        <div class="flex space-x-2">
+                            <button class="p-2 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-brand-600 hover:border-brand-500 transition"><i class="ph-fill ph-twitter-logo"></i></button>
+                            <button class="p-2 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-brand-600 hover:border-brand-500 transition"><i class="ph-fill ph-facebook-logo"></i></button>
+                            <button class="p-2 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-brand-600 hover:border-brand-500 transition"><i class="ph-bold ph-link"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script type="module">
+    // --- 1. FIREBASE IMPORTS ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, orderBy, query } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // --- 2. CONFIGURATION ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyAb-R2lsiDqf6hXi-DhwPB8V22UYJiMPSA",
+        authDomain: "blogpost-2fcf9.firebaseapp.com",
+        projectId: "blogpost-2fcf9",
+        storageBucket: "blogpost-2fcf9.firebasestorage.app",
+        messagingSenderId: "672548860462",
+        appId: "1:672548860462:web:52a291647d1047f4dfa5bf"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // --- 3. STATE ---
+    let articles = []; 
+    let currentCategory = 'All';
+
+    // --- 4. HELPER: RELATIVE TIME ---
+    function timeAgo(dateParam) {
+        if (!dateParam) return "Just now";
+        
+        // Handle Firestore Timestamp or standard JS Date
+        const date = dateParam.toDate ? dateParam.toDate() : new Date(dateParam);
+        const today = new Date();
+        const seconds = Math.round((today - date) / 1000);
+        const minutes = Math.round(seconds / 60);
+        const hours = Math.round(minutes / 60);
+        const days = Math.round(hours / 24);
+        const months = Math.round(days / 30);
+        const years = Math.round(days / 365);
+
+        if (seconds < 60) return "Just now";
+        else if (minutes < 60) return `${minutes} min${minutes > 1 ? 's' : ''} ago`;
+        else if (hours < 24) return `${hours} hr${hours > 1 ? 's' : ''} ago`;
+        else if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
+        else if (months < 12) return `${months} month${months > 1 ? 's' : ''} ago`;
+        else return `${years} year${years > 1 ? 's' : ''} ago`;
+    }
+
+    // --- 5. INIT ---
+    window.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        listenForArticles();
+        startLiveTimeUpdates(); // NEW: Start the clock ticker
+    });
+
+    // --- 6. REAL-TIME LISTENER (Database) ---
+    function listenForArticles() {
+        const heroSection = document.getElementById('hero-section');
+        const grid = document.getElementById('articles-grid');
+
+        // Initial Loading State
+        grid.innerHTML = '<div class="col-span-1 md:col-span-3 text-center py-20"><p class="text-zinc-500 animate-pulse">Syncing live updates...</p></div>';
+
+        const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
+
+        // onSnapshot runs when DATA changes
+        onSnapshot(q, (snapshot) => {
+            articles = [];
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                articles.push({ 
+                    id: doc.id, 
+                    ...data,
+                    // Store the raw timestamp so we can recalculate later
+                    createdAt: data.createdAt, 
+                    displayDate: timeAgo(data.createdAt)
+                });
+            });
+
+            renderArticles();
+            updateActiveButton();
+        }, (error) => {
+            console.error("Error getting documents: ", error);
+            grid.innerHTML = '<div class="col-span-3 text-center text-red-500">Error loading live data.</div>';
+        });
+    }
+
+    // --- 7. LIVE TIME UPDATER (Client-side) ---
+    function startLiveTimeUpdates() {
+        // Run this every 60 seconds
+        setInterval(() => {
+            if (articles.length === 0) return;
+
+            // Update the display string for every article
+            articles.forEach(article => {
+                if (article.createdAt) {
+                    article.displayDate = timeAgo(article.createdAt);
+                }
+            });
+
+            // Re-render the grid to show new times
+            console.log("Refreshing time stamps...");
+            renderArticles();
+        }, 60000); 
+    }
+
+    // --- 8. UI FUNCTIONS ---
+    window.toggleTheme = function() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.theme = 'light';
+            updateThemeIcons(false);
+        } else {
+            html.classList.add('dark');
+            localStorage.theme = 'dark';
+            updateThemeIcons(true);
+        }
+    }
+
+    window.toggleMobileMenu = function() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    window.filterCategory = function(category) {
+        currentCategory = category;
+        renderArticles();
+        updateActiveButton();
+    }
+
+    window.openModal = function(id) {
+        const article = articles.find(a => a.id === id);
+        if (!article) return;
+
+        const modal = document.getElementById('article-modal');
+        const content = document.getElementById('modal-content');
+        
+        content.innerHTML = `
+            <div class="relative h-64 md:h-96 w-full">
+                <img src="${article.image}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-0 left-0 p-6 md:p-10 w-full text-left">
+                    <span class="bg-brand-600 text-white text-xs font-bold px-2 py-1 rounded mb-3 inline-block">${article.category}</span>
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold text-white leading-tight mb-2">${article.title}</h2>
+                </div>
+            </div>
+
+            <div class="px-6 py-8 md:px-12 md:py-12 max-w-3xl mx-auto">
+                <div class="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-8 mb-8">
+                        <div class="flex items-center">
+                        <img src="https://ui-avatars.com/api/?name=${article.author}&background=random" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="text-zinc-900 dark:text-white font-bold text-lg">${article.author}</p>
+                            <p class="text-zinc-500 dark:text-zinc-400 text-sm">${article.role || 'Writer'} • ${article.displayDate}</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:block text-zinc-400 text-sm italic">
+                        ${article.readTime}
+                    </div>
+                </div>
+
+                <div class="prose prose-lg prose-zinc dark:prose-invert max-w-none">
+                    <p class="lead font-serif italic text-xl text-zinc-600 dark:text-zinc-300 mb-8 pl-6 border-l-4 border-brand-500">${article.summary}</p>
+                    ${article.content}
+                </div>
+            </div>
+        `;
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        
+        const modalPanel = modal.querySelector('.overflow-y-auto');
+        modalPanel.addEventListener('scroll', updateReadingProgress);
+    }
+
+    window.closeModal = function() {
+        const modal = document.getElementById('article-modal');
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+        document.getElementById('reading-progress').style.width = '0%';
+    }
+
+    window.renderHome = function() {
+        filterCategory('All');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    window.handleSubscribe = function(e) {
+        e.preventDefault();
+        alert("Thanks for subscribing!"); 
+    }
+
+    // --- 9. INTERNAL HELPERS ---
+    function initTheme() {
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            updateThemeIcons(true);
+        } else {
+            document.documentElement.classList.remove('dark');
+            updateThemeIcons(false);
+        }
+    }
+
+    function updateThemeIcons(isDark) {
+        const iconClass = isDark ? 'ph-sun' : 'ph-moon';
+        const deskIcon = document.getElementById('theme-icon');
+        const mobIcon = document.getElementById('mobile-theme-icon');
+        if(deskIcon) deskIcon.className = `ph-fill ${iconClass} text-xl`;
+        if(mobIcon) mobIcon.className = `ph-fill ${iconClass} text-xl`;
+    }
+
+    function updateActiveButton() {
+        const buttons = document.querySelectorAll('.cat-btn');
+        buttons.forEach(btn => {
+            const isActive = btn.innerText === currentCategory;
+            btn.className = isActive 
+                ? "cat-btn active-cat px-5 py-2 rounded-full text-sm font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-md transform scale-105 transition-all" 
+                : "cat-btn px-5 py-2 rounded-full text-sm font-medium bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-brand-500 hover:text-brand-500 transition-all";
+        });
+        
+        const title = document.getElementById('section-title');
+        title.style.opacity = '0';
+        setTimeout(() => {
+            title.innerHTML = currentCategory === 'All' ? 'Latest Stories' : `${currentCategory} News`;
+            title.style.opacity = '1';
+            title.style.transition = 'opacity 0.3s ease';
+        }, 200);
+    }
+
+    function renderArticles() {
+        const heroSection = document.getElementById('hero-section');
+        const grid = document.getElementById('articles-grid');
+        
+        const filtered = currentCategory === 'All' ? articles : articles.filter(a => a.category === currentCategory);
+        
+        if (filtered.length === 0) {
+            heroSection.innerHTML = '';
+            grid.innerHTML = '<div class="col-span-3 text-center py-20 text-zinc-500">No articles found in this category.</div>';
+            return;
+        }
+
+        const featured = filtered.find(a => a.featured) || filtered[0];
+        const remaining = filtered.filter(a => a.id !== featured?.id);
+
+        if (featured) {
+             heroSection.innerHTML = `
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl group cursor-pointer h-[500px]" onclick="openModal('${featured.id}')">
+                    <img src="${featured.image}" alt="${featured.title}" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-1000">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-90"></div>
+                    
+                    <div class="absolute bottom-0 left-0 p-6 md:p-12 w-full md:w-3/4 lg:w-2/3">
+                         <div class="flex items-center gap-3 mb-4">
+                            <span class="bg-brand-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg shadow-brand-600/20">${featured.category}</span>
+                            <span class="text-white/80 text-xs font-medium bg-white/10 backdrop-blur px-2 py-1 rounded-full"><i class="ph-fill ph-fire text-orange-400"></i> Trending</span>
+                        </div>
+                        <h1 class="text-3xl md:text-5xl font-serif font-bold text-white mb-4 leading-tight">${featured.title}</h1>
+                        <p class="text-zinc-300 text-lg mb-6 line-clamp-2">${featured.summary}</p>
+                        
+                        <div class="flex items-center">
+                            <img src="https://ui-avatars.com/api/?name=${featured.author}&background=random" class="w-10 h-10 rounded-full border-2 border-white/20 mr-3">
+                            <div>
+                                <p class="text-white font-medium text-sm">${featured.author}</p>
+                                <p class="text-zinc-400 text-xs">${featured.displayDate} • ${featured.readTime}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        grid.innerHTML = remaining.map((article, index) => {
+             return `
+            <article class="bg-white dark:bg-dark-card rounded-2xl overflow-hidden border border-zinc-100 dark:border-dark-border flex flex-col h-full cursor-pointer group hover:border-brand-200 dark:hover:border-zinc-700 transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 animate-fade-up" style="animation-delay: ${index * 100}ms" onclick="openModal('${article.id}')">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="${article.image}" alt="${article.title}" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700">
+                    <div class="absolute top-4 left-4">
+                        <span class="bg-white/90 dark:bg-black/80 backdrop-blur text-zinc-800 dark:text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">${article.category}</span>
+                    </div>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                        <span>${article.displayDate}</span>
+                        <span>${article.readTime}</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-zinc-900 dark:text-white mb-3 font-serif leading-snug group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">${article.title}</h3>
+                    <p class="text-zinc-600 dark:text-zinc-400 text-sm mb-4 line-clamp-2 flex-grow leading-relaxed">${article.summary}</p>
+                    
+                    <div class="flex items-center pt-4 border-t border-zinc-100 dark:border-zinc-800 mt-auto">
+                        <div class="flex items-center">
+                            <span class="text-xs font-bold text-zinc-700 dark:text-zinc-300">Read Article</span>
+                        </div>
+                        <i class="ph-bold ph-arrow-right ml-auto text-brand-600 dark:text-brand-400 transform group-hover:translate-x-1 transition"></i>
+                    </div>
+                </div>
+            </article>
+        `}).join('');
+    }
+
+    function updateReadingProgress(e) {
+        const el = e.target;
+        const scrollTop = el.scrollTop;
+        const scrollHeight = el.scrollHeight - el.clientHeight;
+        const scrollPercent = (scrollTop / scrollHeight) * 100;
+        document.getElementById('reading-progress').style.width = `${scrollPercent}%`;
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "Escape") window.closeModal();
+    });
+
+</script>
+</body>
+</html>
